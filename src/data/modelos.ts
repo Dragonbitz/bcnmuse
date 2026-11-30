@@ -13,12 +13,37 @@ export const filtros = [
   { slug: "extranjeras", nombre: "Extranjeras" },
 ] as const;
 
+export const servicios = [
+  "Compañía",
+  "Parejas",
+  "Dúplex",
+  "Facesitting",
+  "Francés",
+  "Lluvia dorada",
+  "Salidas a hotel",
+  "Striptease",
+  "Lésbico",
+  "Orgías",
+  "Tríos",
+  "Despedidas",
+  "Garganta profunda",
+  "Masajes eróticos",
+  "Fantasías sexuales",
+  "Fetiches",
+  "Girlfriend experience",
+  "Salidas a domicilio",
+  "Besos",
+  "Cunnilingus",
+  "Cubana",
+];
+
 export const modelos = [
   {
     nombre: "Meghan",
     slug: "meghan",
     edad: 24,
     nacionalidad: "Brasil",
+    bandera: "/banderas/brasil.svg",
     pelo: "Castaño oscuro",
     peso: "56 kg",
     altura: "1,68 m",
@@ -39,6 +64,7 @@ export const modelos = [
     fotoPortada: "/modelos/Meghan/Meghan-1.webp",
     posicionPortada: "0%",
     disponible: true,
+    palabrasClave: ["meghan", "morena", "brasileña", "parejas", "escapadas", "compañía", "natural"],
     filtros: [
       "disponibles",
       "morenas",
@@ -55,6 +81,7 @@ export const modelos = [
     slug: "tiffany",
     edad: 22,
     nacionalidad: "España",
+    bandera: "/banderas/espana.svg",
     pelo: "Rubio",
     peso: "54 kg",
     altura: "1,67 m",
@@ -74,6 +101,7 @@ export const modelos = [
     fotoPortada: "/modelos/Tiffany/Tiffany-2.webp",
     posicionPortada: "0%",
     disponible: true,
+    palabrasClave: ["tiffany", "rubia", "española", "barcelona", "parejas", "escapadas", "natural", "arte", "música"],
     filtros: [
       "disponibles",
       "rubias",
@@ -89,6 +117,7 @@ export const modelos = [
     slug: "tatiana",
     edad: 21,
     nacionalidad: "Rusia",
+    bandera: "/banderas/rusia.svg",
     pelo: "Pelirrojo",
     peso: "53 kg",
     altura: "1,70 m",
@@ -106,6 +135,7 @@ export const modelos = [
     fotoPortada: "/modelos/Tatiana/Tatiana-4.webp",
     posicionPortada: "0%",
     disponible: false,
+    palabrasClave: ["tatiana", "pelirroja", "rusa", "fotografía", "mar", "conversación", "escapadas", "natural"],
     filtros: [ "pelirrojas", "naturales", "jovenes", "escapadas", "extranjeras"],
   },
   {
@@ -113,6 +143,7 @@ export const modelos = [
     slug: "elena",
     edad: 25,
     nacionalidad: "Colombia",
+    bandera: "/banderas/colombia.svg",
     pelo: "Castaño oscuro",
     peso: "58 kg",
     altura: "1,69 m",
@@ -134,6 +165,7 @@ export const modelos = [
     fotoPortada: "/modelos/Elena/Elena.webp",
     posicionPortada: "0%",
     disponible: false,
+    palabrasClave: ["elena", "morena", "colombiana", "baile", "gastronomía", "planes espontáneos", "parejas", "escapadas"],
     filtros: [
       "morenas",
       "pechos-grandes",
@@ -147,7 +179,8 @@ export const modelos = [
     nombre: "Alina",
     slug: "alina",
     edad: 24,
-    nacionalidad: "Ucraniana",
+    nacionalidad: "Ucrania",
+    bandera: "/banderas/ucrania.svg",
     pelo: "Rubio",
     peso: "55 kg",
     altura: "1,68 m",
@@ -169,6 +202,7 @@ export const modelos = [
     fotoPortada: "/modelos/Alina/alina-6.webp",
     posicionPortada: "0%",
     disponible: true,
+    palabrasClave: ["alina", "rubia", "ucraniana", "arte", "gastronomía", "parejas", "escapadas", "natural"],
     filtros: [
       "disponibles",
       "rubias",

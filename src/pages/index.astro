@@ -1,26 +1,59 @@
 ---
 import { filtros, modelos } from "../data/modelos";
 import SiteHeader from "../components/SiteHeader.astro";
+const socialPreview = new URL("/share-preview.png", Astro.url).href;
+
+// Solo dejamos esta línea para desordenar las tarjetas
+const modelosDesordenados = [...modelos].sort(() => Math.random() - 0.5);
 ---
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>BCN Muse | Modelos en Barcelona</title>
+    <meta
+      name="description"
+      content="BCN Muse, escorts en Barcelona. Descubre nuestra selección exclusiva de modelos."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BCN Muse" />
+    <meta property="og:title" content="BCN Muse, escorts en Barcelona" />
+    <meta
+      property="og:description"
+      content="BCN Muse, escorts en Barcelona. Descubre nuestra selección exclusiva de modelos."
+    />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={socialPreview} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo de BCN Muse y el texto BCN Muse, escorts en Barcelona" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BCN Muse, escorts en Barcelona" />
+    <meta
+      name="twitter:description"
+      content="BCN Muse, escorts en Barcelona. Descubre nuestra selección exclusiva de modelos."
+    />
+    <meta name="twitter:image" content={socialPreview} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:wght@400;700&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
+    <div id="site-content" hidden>
     <SiteHeader />
 
 <main class="hero">
-  <h1>Agencia de acompañantes VIP de Barcelona</h1>
+  <h1>
+    <span class="hero-title-kicker">Agencia de acompañantes</span>
+    <span class="hero-title-main"><span>VIP</span> de Barcelona</span>
+  </h1>
   <p>BCN Muse es una agencia de escorts de lujo en Barcelona, representando y eligiendo a las mejores acompañantes para compartir una experiencia personal única. Elegimos a nuestras modelos con una rigurosa selección.</p>
-  <a href="#modelos" class="gold-button">Ver Modelos</a>
+  <a href="/modelos" class="gold-button">Ver Modelos</a>
+  <div class="hero-mobile-logo" aria-hidden="true"></div>
 </main>
 
 <!-- CONTENEDOR PRINCIPAL (Grid con barra lateral) -->
@@ -29,19 +62,29 @@ import SiteHeader from "../components/SiteHeader.astro";
   <!-- Columna Izquierda: Catálogo de Modelos -->
   <main class="main-content">
     <div class="page-header">
-      <h2 class="large-text">Nuestras Modelos</h2>
+      <h2 class="large-text">
+        Nuestras <span class="page-header-accent">Modelos</span>
+      </h2>
       <p>Explora nuestra exclusiva selección de acompañantes.</p>
     </div>
 
     <div class="models-grid">
-      {modelos.map((modelo) => (
-        <a href={`/modelos/${modelo.slug}`} class="model-card">
+      {modelosDesordenados.map((modelo) => (
+        <a
+          id={`modelo-${modelo.slug}`}
+          href={`/modelos/${modelo.slug}`}
+          class="model-card"
+          data-keywords={modelo.palabrasClave.join(" ")}
+        >
           <div class="image-wrapper">
             <img
               src={modelo.fotoPortada}
               alt={modelo.nombre}
               style={`object-position: center ${modelo.posicionPortada};`}
             />
+            {["alina", "tiffany"].includes(modelo.slug) && (
+              <span class="new-arrival-ribbon">Novedad</span>
+            )}
             {modelo.disponible && (
               <div class="status-badge">
                 <div class="status-dot"></div>
@@ -51,16 +94,27 @@ import SiteHeader from "../components/SiteHeader.astro";
           </div>
           <div class="model-info">
             <h3>{modelo.nombre}</h3>
-            <p>{modelo.edad} años | {modelo.nacionalidad}</p>
+            <p>
+              {modelo.edad} años | <span class="model-country">{modelo.nacionalidad}<img class="country-flag" src={modelo.bandera} alt="" aria-hidden="true" /></span>
+            </p>
           </div>
         </a>
       ))}
     </div>
   </main>
 
+  <div class="all-models-link">
+    <a href="/modelos" class="gold-button">Ver más modelos</a>
+  </div>
+
   <!-- Columna Derecha: Barra Lateral con Filtros -->
   <aside class="sidebar">
     <div class="filter-box">
+      <div class="filter-heading">
+        <p class="filter-eyebrow">Descubre</p>
+        <h2>Explora por categoría</h2>
+        <p>Encuentra lo que estás buscando.</p>
+      </div>
       <div class="filter-grid">
         {filtros.map((filtro) => (
           <a href={`/filtros/${filtro.slug}`}>{filtro.nombre}</a>
@@ -98,12 +152,65 @@ import SiteHeader from "../components/SiteHeader.astro";
 <section class="reclutamiento" id="agencia">
   <div class="container">
     <div class="reclutamiento-header">
-      <h2 class="large-text">Trabaja como Escort de Lujo en Barcelona</h2>
-      <p>Únete a la agencia de escorts de lujo más exclusiva de Barcelona. Discreción, elegancia y profesionalismo.</p>
-      <a href="#contacto" class="gold-button">Quiero ser modelo de BCN Muse</a>
+      <h2 class="large-text">Trabaja como <span>Escort de Lujo</span> en Barcelona</h2>
+      <p>Únete a nuestra agencia de escorts más exclusiva de Barcelona. Discreción, elegancia y profesionalidad.</p>
+      <a href="/agencia" class="gold-button">Quiero ser modelo de BCN Muse</a>
     </div>
   </div>
 </section>
+
+    </div>
+
+    <div class="age-gate" id="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title" aria-describedby="age-gate-description">
+      <div class="age-gate-panel">
+        <p class="age-gate-eyebrow">BCN Muse</p>
+        <h2 id="age-gate-title">Verificación de Edad</h2>
+        <p id="age-gate-description">Este sitio contiene contenido para adultos. Confirma que tienes 18 años o más para continuar.</p>
+        <div class="age-gate-actions">
+          <button class="age-gate-accept" id="age-gate-accept" type="button">Sí, soy mayor de 18</button>
+          <button class="age-gate-decline" id="age-gate-decline" type="button">No, soy menor</button>
+        </div>
+        <p class="age-gate-error" id="age-gate-error" role="alert" hidden>No se pudo guardar tu verificación. Comprueba la configuración de almacenamiento de tu navegador e inténtalo de nuevo.</p>
+      </div>
+    </div>
+
+    <script is:inline>
+      const ageGate = document.getElementById("age-gate");
+      const siteContent = document.getElementById("site-content");
+      const ageGateError = document.getElementById("age-gate-error");
+
+      function showSiteContent() {
+        ageGate.hidden = true;
+        siteContent.hidden = false;
+        document.documentElement.classList.remove("age-gate-open");
+      }
+
+      try {
+        if (localStorage.getItem("ageVerified") === "true") {
+          showSiteContent();
+        } else {
+          document.documentElement.classList.add("age-gate-open");
+          document.getElementById("age-gate-accept").focus();
+        }
+      } catch {
+        document.documentElement.classList.add("age-gate-open");
+        ageGateError.hidden = false;
+        document.getElementById("age-gate-accept").focus();
+      }
+
+      document.getElementById("age-gate-accept").addEventListener("click", () => {
+        try {
+          localStorage.setItem("ageVerified", "true");
+          showSiteContent();
+        } catch {
+          ageGateError.hidden = false;
+        }
+      });
+
+      document.getElementById("age-gate-decline").addEventListener("click", () => {
+        window.location.assign("https://www.google.com");
+      });
+    </script>
 
 <style is:global>
   /* Fondo base: Un negro carbón muy profundo, más elegante que el gris plano */
@@ -114,6 +221,109 @@ import SiteHeader from "../components/SiteHeader.astro";
     background-color: #0a0a0a !important; /* Negro azabache */
     color: #e0e0e0 !important; /* Blanco roto, no cansa la vista */
     min-height: 100vh;
+  }
+
+  html.age-gate-open,
+  html.age-gate-open body {
+    overflow: hidden;
+  }
+
+  .age-gate[hidden],
+  #site-content[hidden] {
+    display: none !important;
+  }
+
+  .age-gate {
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(8px);
+    font-family: 'PT Sans', sans-serif;
+  }
+
+  .age-gate-panel {
+    width: min(100%, 520px);
+    padding: clamp(2rem, 6vw, 3.25rem);
+    color: #e0e0e0;
+    background: #0a0a0a;
+    border: 1px solid rgba(212, 175, 55, 0.7);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), inset 0 0 0 4px rgba(212, 175, 55, 0.035);
+    text-align: center;
+  }
+
+  .age-gate-eyebrow {
+    margin: 0 0 0.75rem;
+    color: #d4af37;
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .age-gate-panel h2 {
+    margin: 0;
+    color: #fffaf0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    font-weight: 500;
+  }
+
+  .age-gate-panel > p:nth-of-type(2) {
+    margin: 1rem 0 1.75rem;
+    color: #c8c0b0;
+    line-height: 1.7;
+  }
+
+  .age-gate-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .age-gate-actions button {
+    min-height: 3.25rem;
+    padding: 0.85rem 1rem;
+    font: 700 0.95rem 'PT Sans', sans-serif;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .age-gate-accept {
+    color: #0a0a0a;
+    background: #d4af37;
+    border: 1px solid #d4af37;
+  }
+
+  .age-gate-accept:hover {
+    background: #f0d477;
+    border-color: #f0d477;
+  }
+
+  .age-gate-decline {
+    color: #c8c0b0;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .age-gate-decline:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  .age-gate-actions button:focus-visible {
+    outline: 2px solid #fffaf0;
+    outline-offset: 3px;
+  }
+
+  .age-gate-error {
+    margin: 1rem 0 0;
+    color: #f2a6a6;
+    font-size: 0.9rem;
+    line-height: 1.5;
   }
 
   a { text-decoration: none; }
@@ -135,27 +345,78 @@ import SiteHeader from "../components/SiteHeader.astro";
 
   /* PORTADA (HERO): Tipografía imponente y texto contenido */
   .hero {
+    position: relative;
+    isolation: isolate;
     height: 80vh; /* Más alto para que impacte */
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    background-image: linear-gradient(rgba(10,10,10,0.6), rgba(10,10,10,0.9)), url('/modelos/Meghan/Meghan.webp');
-    background-size: cover;
-    background-position: center 20%;
     padding: 0 2rem;
   }
 
+  .hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background-image: linear-gradient(rgba(10,10,10,0.6), rgba(10,10,10,0.9)), url('/modelos/Alina/alina-inicio.webp');
+    background-size: cover;
+    background-position: 64% center;
+  }
+
+  .hero-mobile-logo {
+    display: none;
+  }
+
   .hero h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.18em;
     width: 100%;
     max-width: 1000px;
-    font-size: clamp(2.4rem, 6vw, 4.5rem);
-    margin-bottom: 1.5rem; 
-    font-family: 'Playfair Display', serif;
-    line-height: 1.1;
+    margin: 0 0 1.8rem;
     text-wrap: balance;
     text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+  }
+
+  .hero-title-kicker {
+    position: relative;
+    padding-bottom: 0.55em;
+    color: #f0e9dc;
+    font-family: 'PT Sans', sans-serif;
+    font-size: clamp(1rem, 2.2vw, 1.45rem);
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .hero-title-kicker::after {
+    position: absolute;
+    right: 35%;
+    bottom: 0;
+    left: 35%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d4af37, transparent);
+    content: "";
+  }
+
+  .hero-title-main {
+    color: #fffaf0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .hero-title-main > span {
+    color: #d4af37;
+    font-style: italic;
+    font-weight: 600;
   }
 
   /* AQUÍ ARREGLAMOS EL TEXTO DE PUNTA A PUNTA */
@@ -190,6 +451,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 
   /* LAYOUT PRINCIPAL */
   .layout-container {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr;
     gap: 4rem;
@@ -198,8 +460,53 @@ import SiteHeader from "../components/SiteHeader.astro";
     padding: 5rem 2rem;
   }
 
+  .layout-container::before {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 240px;
+    height: 124px;
+    background: url("/logotipo/logo.png") center / contain no-repeat;
+    content: "";
+    opacity: 0.35;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .main-content,
+  .sidebar {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sidebar::after {
+    display: none;
+  }
+
   @media (min-width: 992px) {
-    .layout-container { grid-template-columns: 3.5fr 1.5fr; }
+    .layout-container {
+      grid-template-columns: minmax(0, 3.5fr) minmax(0, 1.5fr);
+      row-gap: 2.5rem;
+    }
+
+    .main-content,
+    .sidebar {
+      min-width: 0;
+    }
+
+    .main-content,
+    .sidebar {
+      grid-row: 1;
+    }
+
+    .main-content { grid-column: 1; }
+    .sidebar { grid-column: 2; }
+
+    .all-models-link {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-top: 0;
+    }
   }
 
   /* CABECERA DE SECCIÓN */
@@ -210,19 +517,30 @@ import SiteHeader from "../components/SiteHeader.astro";
   }
 
   .large-text { 
-    font-size: 2.8rem; 
-    color: #fff; /* Blanco para el título principal */
-    margin-bottom: 0.5rem; 
-    margin-top: 0; 
-    font-family: 'Playfair Display', serif;
+    margin: 0 0 0.65rem;
+    color: #fffaf0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.2rem, 4vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .page-header-accent {
+    color: #d4af37;
+    font-style: italic;
+    font-weight: 600;
   }
   
-  /* Un toque dorado solo en una palabra si quieres, o en el subtítulo */
   .page-header p { 
-    color: #888; 
-    margin: 0; 
-    font-size: 1.1rem;
-    letter-spacing: 1px;
+    margin: 0;
+    color: #c8c0b0;
+    font-family: 'PT Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    line-height: 1.7;
+    text-transform: uppercase;
   }
 
   /* TARJETAS DE MODELOS */
@@ -232,8 +550,18 @@ import SiteHeader from "../components/SiteHeader.astro";
     gap: 2rem; /* Más espacio entre tarjetas */
   }
 
+  .all-models-link {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+
+  .all-models-link .gold-button {
+    text-align: center;
+  }
+
   @media (min-width: 1200px) {
-    .models-grid { grid-template-columns: repeat(3, 1fr); }
+    .models-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   .model-card {
@@ -248,6 +576,28 @@ import SiteHeader from "../components/SiteHeader.astro";
   .model-card .image-wrapper {
     position: relative;
     height: 450px; /* Fotos más altas, tipo retrato editorial */
+    overflow: hidden;
+  }
+
+  .new-arrival-ribbon {
+    position: absolute;
+    z-index: 2;
+    top: 21px;
+    left: -48px;
+    width: 190px;
+    padding: 0.5rem 0;
+    color: #17130a;
+    background: linear-gradient(110deg, #c49a32, #f3df9b 50%, #c49a32);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(-45deg);
+    pointer-events: none;
   }
 
   .model-card img {
@@ -279,8 +629,9 @@ import SiteHeader from "../components/SiteHeader.astro";
     margin: 0;
     font-size: 1.6rem;
     color: #fff;
-    letter-spacing: 3px;
-    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.1em;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 500;
     text-transform: uppercase;
   }
 
@@ -290,6 +641,27 @@ import SiteHeader from "../components/SiteHeader.astro";
     color: #d4af37; /* Solo el dato en dorado */
     letter-spacing: 1px;
     text-transform: uppercase;
+  }
+
+  .model-country {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+  }
+
+  .model-info .country-flag {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.6em;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 2px;
+    vertical-align: -0.02em;
+  }
+
+  .model-card:hover .model-info .country-flag {
+    transform: none;
+    filter: none;
   }
 
   /* ETIQUETA DISPONIBLE (Más sutil, elegante) */
@@ -359,27 +731,76 @@ import SiteHeader from "../components/SiteHeader.astro";
   }
 
   .filter-box {
-    background-color: #121212;
-    border: 1px solid #d4af37;
-    border-radius: 14px;
-    padding: 2rem;
+    padding: 1.8rem;
+    background:
+      radial-gradient(ellipse at top, rgba(212, 175, 55, 0.09), transparent 70%),
+      #111;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 4px rgba(212, 175, 55, 0.025), 0 16px 36px rgba(0, 0, 0, 0.25);
+  }
+
+  .filter-heading {
+    margin-bottom: 1.35rem;
+    padding-bottom: 1rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+  }
+
+  .filter-eyebrow {
+    margin: 0 0 0.35rem;
+    color: #d4af37;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .filter-heading h2 {
+    margin: 0;
+    color: #f4eddd;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .filter-heading > p:last-child {
+    margin: 0.35rem 0 0;
+    color: #928b7c;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
   }
 
   .filter-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    text-align: center;
+    gap: 0.55rem;
   }
 
   .filter-grid a {
-    color: #999;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-    transition: color 0.3s;
+    padding: 0.65rem 0.45rem;
+    color: #b7b0a1;
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 4px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 0.88rem;
+    letter-spacing: 0.015em;
+    text-align: center;
+    transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
   }
 
-  .filter-grid a:hover { color: #d4af37; }
+  .filter-grid a:hover,
+  .filter-grid a:focus-visible {
+    color: #f4df9b;
+    background: rgba(212, 175, 55, 0.08);
+    border-color: rgba(212, 175, 55, 0.4);
+    outline: none;
+    transform: translateY(-1px);
+  }
+
+  .filter-grid a:focus-visible {
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
+  }
 
   .sidebar-text {
     font-size: 0.95rem;
@@ -405,11 +826,25 @@ import SiteHeader from "../components/SiteHeader.astro";
   }
 
   .home-contact {
+    position: relative;
     max-width: 760px;
-    margin: 0 auto 4rem;
+    margin: 0 auto 10rem;
     padding: 1.4rem 1.6rem;
     border: 1px solid #d4af37;
     border-radius: 14px;
+  }
+
+  .home-contact::after {
+    position: absolute;
+    top: calc(100% + 0.65rem);
+    left: 50%;
+    width: 280px;
+    height: 144px;
+    background: url("/logotipo/logo.png") center / contain no-repeat;
+    content: "";
+    opacity: 0.4;
+    pointer-events: none;
+    transform: translateX(-50%);
   }
 
   .home-contact > p {
@@ -475,7 +910,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 
   /* SECCIÓN TRABAJA CON NOSOTROS */
   .reclutamiento {
-    padding: 6rem 2rem;
+    padding: 3rem 2rem 6rem;
     background-color: #050505; /* Negro absoluto */
     text-align: center;
     border-top: 1px solid rgba(255,255,255,0.05);
@@ -490,18 +925,100 @@ import SiteHeader from "../components/SiteHeader.astro";
     margin-right: auto;
   }
 
+  .reclutamiento-header h2 {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 1.1rem;
+    padding-bottom: 0.75rem;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+
+  .reclutamiento-header h2 span {
+    color: #d4af37;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .reclutamiento-header h2::after {
+    position: absolute;
+    right: 35%;
+    bottom: 0;
+    left: 35%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.8), transparent);
+    content: "";
+  }
+
   /* DISEÑO PARA MÓVILES */
   @media (max-width: 768px) {
-    .hero { height: 70vh; padding: 0 1.5rem; }
-    .hero h1 { font-size: 2.8rem; }
+    .hero {
+      height: 70vh;
+      min-height: 520px;
+      padding: 0 1.5rem;
+    }
+
+    .hero::before {
+      background-position: 66% center;
+    }
+    .hero h1 { gap: 0.25em; }
+    .hero-title-kicker {
+      max-width: 100%;
+      font-size: clamp(0.78rem, 3.2vw, 1rem);
+      letter-spacing: 0.16em;
+    }
+    .hero-title-main {
+      font-size: clamp(2.55rem, 11vw, 4rem);
+      letter-spacing: -0.04em;
+    }
     .hero p { font-size: 1rem; }
+
+    .hero-mobile-logo {
+      display: block;
+      width: 190px;
+      height: 98px;
+      margin-top: 0.75rem;
+      background: url("/logotipo/logo.png") center / contain no-repeat;
+      opacity: 0.45;
+      pointer-events: none;
+    }
     
-    .layout-container { padding: 3rem 1rem; gap: 3rem; }
+    .layout-container {
+      padding: 3rem 1rem 0.9rem;
+      gap: 3rem;
+    }
+
+    .layout-container::before {
+      display: none;
+    }
+
+    .sidebar::after {
+      display: block;
+      width: 190px;
+      height: 98px;
+      align-self: center;
+      background: url("/logotipo/logo.png") center / contain no-repeat;
+      content: "";
+      opacity: 0.4;
+      pointer-events: none;
+    }
 
     .home-contact {
       width: calc(100% - 2rem);
-      margin-bottom: 3rem;
+      margin-bottom: 7rem;
       padding: 1.2rem;
+    }
+
+    .home-contact::after {
+      width: 190px;
+      height: 98px;
+    }
+
+    .reclutamiento {
+      padding: 2.5rem 1.5rem 4rem;
     }
 
     .home-contact-options {
@@ -515,6 +1032,10 @@ import SiteHeader from "../components/SiteHeader.astro";
       grid-template-columns: repeat(2, 1fr); /* Crea 2 columnas */
       gap: 10px; /* Reduce el espacio entre ellas */
     } 
+
+    .all-models-link {
+      margin-top: 1.75rem;
+    }
     
     /* Ajustamos la altura de las fotos para que no sean tan largas */
     .model-card .image-wrapper { 

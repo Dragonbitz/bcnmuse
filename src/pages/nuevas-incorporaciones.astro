@@ -19,7 +19,7 @@ const nuevasModelos = modelos.filter((modelo) =>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:wght@400;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -51,7 +51,9 @@ const nuevasModelos = modelos.filter((modelo) =>
             </div>
             <div class="model-info">
               <h2>{modelo.nombre}</h2>
-              <p>{modelo.edad} años | {modelo.nacionalidad}</p>
+              <p>
+                {modelo.edad} años | <span class="model-country">{modelo.nacionalidad}<img class="country-flag" src={modelo.bandera} alt="" aria-hidden="true" /></span>
+              </p>
             </div>
           </a>
         ))}
@@ -101,7 +103,7 @@ const nuevasModelos = modelos.filter((modelo) =>
   h1,
   h2 {
     margin: 0;
-    font-family: Georgia, serif;
+    font-family: 'Playfair Display', Georgia, serif;
     font-weight: 400;
   }
 
@@ -184,6 +186,22 @@ const nuevasModelos = modelos.filter((modelo) =>
     font-size: 1.4rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+  }
+
+  .model-country {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .country-flag {
+    display: inline-block;
+    width: 1.15em;
+    height: 0.78em;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 2px;
+    vertical-align: -0.02em;
   }
 
   .model-info p {

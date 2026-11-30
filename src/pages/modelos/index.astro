@@ -1,0 +1,445 @@
+---
+import { modelos } from "../../data/modelos";
+import SiteHeader from "../../components/SiteHeader.astro";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Descubre todos los perfiles de las modelos de BCN Muse en Barcelona."
+    />
+    <title>Todas las modelos | BCN Muse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteHeader />
+
+    <main>
+      <section class="page-heading">
+        <p class="eyebrow">Descubre BCN Muse</p>
+        <h1>Todas las <span>modelos</span></h1>
+        <p class="search-intro">Explora nuestra selección completa de acompañantes.</p>
+        <p class="trust-copy">Más de 10 años seleccionando el mejor talento nacional e internacional para ofrecerte acompañantes de lujo. Fotos 100% reales, perfiles verificados y discreción absoluta. Respuesta inmediata en menos de 5 minutos, disponible 24/7 los 365 días del año. Porque no solo buscamos una cita perfecta, buscamos tu confianza, que repitas y que nos recomiendes.</p>
+        <label class="model-search">
+          <span class="sr-only">Buscar modelos por palabras clave</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8"></circle>
+            <path d="m16 16 5 5"></path>
+          </svg>
+          <input
+            id="model-search"
+            type="search"
+            placeholder="¿Qué estás buscando?"
+            autocomplete="off"
+            aria-controls="models-grid"
+          />
+        </label>
+        <p class="search-status" id="search-status" aria-live="polite"></p>
+      </section>
+
+      <section class="models-grid" id="models-grid" aria-label="Todas las modelos">
+        {modelos.map((modelo) => (
+          <a
+            id={`modelo-${modelo.slug}`}
+            href={`/modelos/${modelo.slug}`}
+            class="model-card"
+            data-search={modelo.palabrasClave.join(" ")}
+          >
+            <div class="image-wrapper">
+              <img
+                src={modelo.fotoPortada}
+                alt={modelo.nombre}
+                style={`object-position: center ${modelo.posicionPortada};`}
+                loading="lazy"
+              />
+              {["alina", "tiffany"].includes(modelo.slug) && (
+                <span class="new-arrival-ribbon">Novedad</span>
+              )}
+              {modelo.disponible && (
+                <div class="status-badge">
+                  <span class="status-dot"></span>
+                  <span>Disponible</span>
+                </div>
+              )}
+            </div>
+            <div class="model-info">
+              <h2>{modelo.nombre}</h2>
+              <p>
+                {modelo.edad} años | <span class="model-country">{modelo.nacionalidad}<img class="country-flag" src={modelo.bandera} alt="" aria-hidden="true" /></span>
+              </p>
+            </div>
+          </a>
+        ))}
+      </section>
+      <p class="no-search-results" id="no-search-results" hidden>No encontramos modelos con esas palabras.</p>
+      <div class="catalog-logo" aria-hidden="true"></div>
+    </main>
+  </body>
+</html>
+
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>("#model-search");
+  const modelCards = Array.from(document.querySelectorAll<HTMLAnchorElement>(".model-card"));
+  const searchStatus = document.querySelector<HTMLElement>("#search-status");
+  const noSearchResults = document.querySelector<HTMLElement>("#no-search-results");
+
+  const normalizeSearchText = (text: string) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("es");
+
+  searchInput?.addEventListener("input", () => {
+    const terms = normalizeSearchText(searchInput.value).trim().split(/\s+/).filter(Boolean);
+    let visibleModels = 0;
+
+    modelCards.forEach((card) => {
+      const searchableText = normalizeSearchText(card.dataset.search ?? "");
+      const matches = terms.every((term) => searchableText.includes(term));
+      card.hidden = !matches;
+      if (matches) visibleModels += 1;
+    });
+
+    if (searchStatus) {
+      searchStatus.textContent = terms.length === 0
+        ? ""
+        : `${visibleModels} ${visibleModels === 1 ? "modelo encontrado" : "modelos encontrados"}`;
+    }
+
+    if (noSearchResults) {
+      noSearchResults.hidden = visibleModels !== 0 || terms.length === 0;
+    }
+  });
+
+  if (searchInput) {
+    searchInput.value = new URLSearchParams(window.location.search).get("buscar") ?? "";
+    searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+</script>
+
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(html) {
+    min-height: 100%;
+    background: #0a0a0a;
+    color: #eee;
+    font-family: "PT Sans", sans-serif;
+  }
+
+  :global(body) {
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  main {
+    width: min(1200px, calc(100% - 3rem));
+    margin: 0 auto;
+    padding: 3.5rem 0 5rem;
+  }
+
+  .page-heading {
+    margin-bottom: 2rem;
+    padding: 1.25rem 1rem 1.75rem;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), transparent 65%);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    color: #d4af37;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+  }
+
+  h1 {
+    color: #fffaf0;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  h1 span {
+    color: #d4af37;
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .search-intro {
+    margin: 0.9rem 0 0;
+    color: #aaa;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
+
+  .trust-copy {
+    max-width: 850px;
+    margin: 0.8rem auto 0;
+    color: #c8c0b0;
+    font-size: 0.9rem;
+    line-height: 1.75;
+    letter-spacing: 0.015em;
+  }
+
+  .model-search {
+    display: flex;
+    width: min(100%, 620px);
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1.5rem auto 0;
+    padding: 0.85rem 1rem;
+    color: #d4af37;
+    background: rgba(10, 10, 10, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .model-search:focus-within {
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+  }
+
+  .model-search svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+
+  .model-search input {
+    width: 100%;
+    padding: 0;
+    color: #f4eddd;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font: 400 0.95rem "PT Sans", sans-serif;
+  }
+
+  .model-search input::placeholder {
+    color: #928b7c;
+    opacity: 1;
+  }
+
+  .search-status,
+  .no-search-results {
+    min-height: 1.2rem;
+    margin: 0.65rem 0 0;
+    color: #b7b0a1;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+  }
+
+  .no-search-results {
+    margin-top: 2rem;
+    text-align: center;
+  }
+
+  .catalog-logo {
+    width: 240px;
+    height: 124px;
+    margin: 3rem auto 0;
+    background: url("/logotipo/logo.png") center / contain no-repeat;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .sr-only {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .models-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 1.5rem;
+  }
+
+  .model-card {
+    position: relative;
+    overflow: hidden;
+    color: inherit;
+    background: #121212;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .model-card:hover {
+    border-color: rgba(212, 175, 55, 0.7);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 20px rgba(212, 175, 55, 0.08);
+    transform: translateY(-4px);
+  }
+
+  .model-card:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 3px;
+  }
+
+  .image-wrapper {
+    position: relative;
+    height: 450px;
+    overflow: hidden;
+    background: #181613;
+  }
+
+  .image-wrapper img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .model-card:hover .image-wrapper > img {
+    transform: scale(1.05);
+  }
+
+  .new-arrival-ribbon {
+    position: absolute;
+    z-index: 1;
+    top: 21px;
+    left: -48px;
+    width: 190px;
+    padding: 0.5rem 0;
+    color: #17130a;
+    background: linear-gradient(110deg, #c49a32, #f3df9b 50%, #c49a32);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(-45deg);
+    pointer-events: none;
+  }
+
+  .status-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(10, 10, 10, 0.85);
+    border: 1px solid #27ae60;
+    border-radius: 999px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: #27ae60;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #27ae60;
+  }
+
+  .model-info {
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .model-info h2 {
+    color: #fff;
+    font-size: 1.5rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .model-info p {
+    margin: 0.4rem 0 0;
+    color: #d4af37;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .model-country {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+  }
+
+  .country-flag {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.6em;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 2px;
+    vertical-align: -0.02em;
+  }
+
+  @media (max-width: 600px) {
+    main {
+      width: min(100% - 2rem, 1200px);
+      padding-top: 2.5rem;
+    }
+
+    .models-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .catalog-logo {
+      width: 190px;
+      height: 98px;
+      margin-top: 2rem;
+    }
+
+    .image-wrapper {
+      height: 260px;
+    }
+
+    .model-info {
+      padding: 0.8rem 0.35rem;
+    }
+
+    .model-info h2 {
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+    }
+
+    .model-info p {
+      font-size: 0.65rem;
+    }
+  }
+</style>

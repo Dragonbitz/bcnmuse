@@ -1,15 +1,19 @@
 ---
-import { modelos } from "../../data/modelos";
+import { modelos, servicios } from "../../data/modelos";
 import SiteHeader from "../../components/SiteHeader.astro";
 
-export function getStaticPaths() {
-  return modelos.map((modelo) => ({
-    params: { nombre: modelo.slug },
-    props: { modelo },
-  }));
+// 1. Capturamos el nombre de la URL (ej: "meghan")
+const { nombre } = Astro.params;
+
+// 2. Buscamos a la modelo en tu archivo de datos usando el slug
+const modelo = modelos.find((m) => m.slug === nombre);
+
+// 3. Si la modelo no existe, evitamos que la web falle
+if (!modelo) {
+  return Astro.redirect('/'); // Te manda a la home si la URL es incorrecta
 }
 
-const { modelo } = Astro.props;
+const otrasModelos = modelos.filter((m) => m.slug !== modelo.slug);
 const telefono = "+34652818228";
 const telefonoLimpio = telefono.replace("+", "");
 const caracteristicas = [
@@ -22,29 +26,12 @@ const caracteristicas = [
   { nombre: "Medidas", valor: modelo.medidas },
   { nombre: "Idiomas", valor: modelo.idiomas },
 ];
-const servicios = [
-  "Compañía",
-  "Parejas",
-  "Dúplex",
-  "Facesitting",
-  "Francés",
-  "Lluvia dorada",
-  "Salidas a hotel",
-  "Striptease",
-  "Lésbico",
-  "Orgías",
-  "Tríos",
-  "Despedidas",
-  "Garganta profunda",
-  "Masajes eróticos",
-  "Fantasías sexuales",
-  "Fetiches",
-  "Girlfriend experience",
-  "Salidas a domicilio",
-  "Besos",
-  "Cunnilingus",
-  "Cubana",
-];
+const videos =
+  modelo.slug === "alina"
+    ? ["/modelos/Alina/alina-video.mp4"]
+    : modelo.slug === "meghan"
+      ? ["/modelos/Meghan/Meghan-video.mp4", "/modelos/Meghan/meghan-video2.mp4"]
+      : [];
 ---
 
 <html lang="es">
@@ -56,7 +43,7 @@ const servicios = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:wght@400;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -65,18 +52,54 @@ const servicios = [
 
     <main class="profile">
       <div class="profile-heading">
+        <a class="back-to-models" href={`/modelos#modelo-${modelo.slug}`} data-back-to-models>
+          <span aria-hidden="true">←</span> Volver a modelos
+        </a>
         <p class="eyebrow">Portfolio exclusivo</p>
         <h1>{modelo.nombre}</h1>
         {modelo.disponible && (
           <p class="availability"><span class="availability-dot"></span>Disponible</p>
         )}
-        <p class="subtitle">{modelo.edad} años <span aria-hidden="true">·</span> {modelo.nacionalidad}</p>
+        {["alina", "tiffany"].includes(modelo.slug) && (
+          <p class="profile-new-arrival"><span>Novedad</span></p>
+        )}
+        <p class="subtitle">
+          {modelo.edad} años <span aria-hidden="true">·</span>
+          <span class="model-country">{modelo.nacionalidad}<img class="country-flag" src={modelo.bandera} alt="" aria-hidden="true" /></span>
+        </p>
       </div>
 
       <section class="portfolio-grid" aria-label={`Galería de ${modelo.nombre}`}>
         {modelo.imagenes.map((imagen, indice) => (
           <button
-            class:list={["portfolio-photo", { "portfolio-photo-featured": indice === 0 }]}
+            class:list={[
+              "portfolio-photo",
+              {
+                "portfolio-photo-featured": indice === 0,
+                "portfolio-photo-tiffany-desktop-lowered":
+                  modelo.slug === "tiffany" &&
+                  [
+                    "/modelos/Tiffany/Tiffany-2.webp",
+                    "/modelos/Tiffany/Tiffany-1.webp",
+                    "/modelos/Tiffany/Tiffany-4.webp",
+                    "/modelos/Tiffany/Tiffany-6.webp",
+                  ].includes(imagen),
+                "portfolio-photo-elena-desktop-adjusted":
+                  modelo.slug === "elena" &&
+                  [
+                    "/modelos/Elena/Elena-2.webp",
+                    "/modelos/Elena/Elena-5.webp",
+                    "/modelos/Elena/Elena-6.webp",
+                    "/modelos/Elena/Elena-7.webp",
+                  ].includes(imagen),
+                "portfolio-photo-alina-desktop-adjusted":
+                  modelo.slug === "alina" &&
+                  [
+                    "/modelos/Alina/alina-7.webp",
+                    "/modelos/Alina/alina-4.webp",
+                  ].includes(imagen),
+              },
+            ]}
             type="button"
             data-gallery-index={indice}
             aria-label={`Ampliar foto ${indice + 1} de ${modelo.nombre}`}
@@ -89,6 +112,29 @@ const servicios = [
           </button>
         ))}
       </section>
+
+      {videos.length > 0 && (
+        <section class="model-video" aria-labelledby="model-video-title">
+          <p class="eyebrow">En movimiento</p>
+          <h2 id="model-video-title">Vídeos de {modelo.nombre}</h2>
+          <div class:list={["model-video-grid", { "model-video-grid-multiple": videos.length > 1 }]}>
+            {videos.map((video, indice) => (
+              <div class="model-video-item">
+                <video
+                  controls
+                  playsinline
+                  preload="auto"
+                  aria-label={`Vídeo ${indice + 1} de ${modelo.nombre}`}
+                >
+                  <source src={video} type="video/mp4" />
+                  Tu navegador no admite la reproducción de vídeo.
+                </video>
+                <span class="model-video-play" aria-hidden="true"></span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <dialog class="lightbox" id="lightbox" aria-label={`Galería de fotos de ${modelo.nombre}`}>
         <button class="lightbox-close" type="button" aria-label="Cerrar foto ampliada">&times;</button>
@@ -103,6 +149,10 @@ const servicios = [
           <span aria-hidden="true">&rsaquo;</span>
         </button>
       </dialog>
+
+      <a class="back-to-models back-to-models-after-gallery" href={`/modelos#modelo-${modelo.slug}`} data-back-to-models>
+        <span aria-hidden="true">←</span> Volver a modelos
+      </a>
 
       <div class="details-layout">
         <section class="details-card" aria-labelledby="details-title">
@@ -120,7 +170,12 @@ const servicios = [
               {caracteristicas.map((caracteristica) => (
                 <div>
                   <dt>{caracteristica.nombre}</dt>
-                  <dd>{caracteristica.valor}</dd>
+                  <dd>
+                    {caracteristica.valor}
+                    {caracteristica.nombre === "Nacionalidad" && (
+                      <img class="country-flag" src={modelo.bandera} alt="" aria-hidden="true" />
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -151,11 +206,85 @@ const servicios = [
           </a>
         </aside>
       </div>
+
+      <div class="profile-divider-logo" aria-hidden="true"></div>
+
+      <section class="other-models" aria-labelledby="other-models-title" data-model-carousel>
+        <div class="other-models-heading">
+          <p class="eyebrow">Descubre más</p>
+          <h2 id="other-models-title">Otras <span>modelos</span></h2>
+          <p>Déjate sorprender por otras experiencias únicas de BCN Muse.</p>
+        </div>
+        <div class="other-models-carousel">
+          <button class="other-models-arrow other-models-previous" type="button" aria-label="Ver modelos anteriores" data-carousel-direction="-1">
+            <span aria-hidden="true">&lsaquo;</span>
+          </button>
+          <div class="other-models-track" id="other-models-track" tabindex="0" aria-label="Carrusel de otras modelos">
+            {otrasModelos.map((otraModelo) => (
+              <a class="other-model-card" href={`/modelos/${otraModelo.slug}`}>
+                <div class="other-model-image">
+                  <img
+                    src={otraModelo.fotoPortada}
+                    alt={otraModelo.nombre}
+                    style={`object-position: center ${otraModelo.posicionPortada};`}
+                    loading="lazy"
+                  />
+                  {["alina", "tiffany"].includes(otraModelo.slug) && (
+                    <span class="other-model-ribbon">Novedad</span>
+                  )}
+                  {otraModelo.disponible && (
+                    <span class="other-model-status">
+                      <span class="availability-dot"></span> Disponible
+                    </span>
+                  )}
+                  <div class="other-model-info">
+                    <h3>{otraModelo.nombre}</h3>
+                    <p>{otraModelo.nacionalidad}<img class="country-flag" src={otraModelo.bandera} alt="" aria-hidden="true" /></p>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+          <button class="other-models-arrow other-models-next" type="button" aria-label="Ver modelos siguientes" data-carousel-direction="1">
+            <span aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+      </section>
     </main>
   </body>
 </html>
 
 <script>
+  const backToModelsLinks = document.querySelectorAll<HTMLAnchorElement>("[data-back-to-models]");
+
+  backToModelsLinks.forEach((backToModelsLink) => {
+    backToModelsLink.addEventListener("click", (event) => {
+      if (!document.referrer) {
+        return;
+      }
+
+      const referrer = new URL(document.referrer);
+      if (referrer.origin === window.location.origin && !referrer.pathname.startsWith("/modelos/")) {
+        event.preventDefault();
+        window.history.back();
+      }
+    });
+  });
+
+  const modelCarousel = document.querySelector<HTMLElement>("[data-model-carousel]");
+  const modelTrack = modelCarousel?.querySelector<HTMLElement>(".other-models-track");
+
+  modelCarousel?.querySelectorAll<HTMLButtonElement>("[data-carousel-direction]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const card = modelTrack?.querySelector<HTMLElement>(".other-model-card");
+      if (!modelTrack || !card) return;
+
+      const gap = Number.parseFloat(getComputedStyle(modelTrack).columnGap) || 0;
+      const direction = Number(button.dataset.carouselDirection);
+      modelTrack.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: "smooth" });
+    });
+  });
+
   const lightbox = document.getElementById("lightbox") as HTMLDialogElement | null;
   const lightboxImage = document.getElementById("lightbox-image") as HTMLImageElement | null;
   const lightboxCounter = document.getElementById("lightbox-counter");
@@ -168,6 +297,14 @@ const servicios = [
   let currentPhotoIndex = 0;
   let touchStartX: number | null = null;
   let previouslyFocusedElement: HTMLElement | null = null;
+
+  document.querySelectorAll<HTMLVideoElement>(".model-video video").forEach((video) => {
+    const container = video.closest(".model-video-item");
+
+    video.addEventListener("play", () => container?.classList.add("is-playing"));
+    video.addEventListener("pause", () => container?.classList.remove("is-playing"));
+    video.addEventListener("ended", () => container?.classList.remove("is-playing"));
+  });
 
   if (
     lightbox &&
@@ -274,6 +411,35 @@ const servicios = [
     text-align: center;
   }
 
+  .back-to-models {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.5rem;
+    padding: 0.55rem 0.9rem;
+    color: #d4af37;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .back-to-models:hover,
+  .back-to-models:focus-visible {
+    color: #0a0a0a;
+    background: #d4af37;
+    border-color: #d4af37;
+    outline: none;
+  }
+
+  .back-to-models-after-gallery {
+    display: flex;
+    width: fit-content;
+    margin: 3rem auto 2rem;
+  }
+
   .eyebrow {
     margin: 0 0 0.55rem;
     color: #d4af37;
@@ -285,7 +451,7 @@ const servicios = [
   h1,
   h2 {
     margin: 0;
-    font-family: Georgia, serif;
+    font-family: 'Playfair Display', Georgia, serif;
     font-weight: 400;
   }
 
@@ -321,6 +487,44 @@ const servicios = [
     background-color: #27ae60;
     box-shadow: 0 0 10px #27ae60;
     animation: pulse-availability 2s infinite;
+  }
+
+  .profile-new-arrival {
+    display: flex;
+    justify-content: center;
+    margin: 0.65rem 0 0;
+  }
+
+  .profile-new-arrival span {
+    position: relative;
+    display: inline-block;
+    padding: 0.32rem 1.15rem;
+    color: #17130a;
+    background: linear-gradient(110deg, #c49a32, #f3df9b 50%, #c49a32);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+    font: 600 0.68rem/1 "Playfair Display", Georgia, serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .profile-new-arrival span::before,
+  .profile-new-arrival span::after {
+    position: absolute;
+    top: 0;
+    width: 0.55rem;
+    height: 100%;
+    background: #c49a32;
+    content: "";
+  }
+
+  .profile-new-arrival span::before {
+    left: -0.3rem;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 45% 50%);
+  }
+
+  .profile-new-arrival span::after {
+    right: -0.3rem;
+    clip-path: polygon(0 0, 100% 0, 55% 50%, 100% 100%, 0 100%);
   }
 
   @keyframes pulse-availability {
@@ -362,9 +566,26 @@ const servicios = [
     text-transform: uppercase;
   }
 
-  .subtitle span {
+  .subtitle > span[aria-hidden="true"] {
     padding: 0 0.4rem;
     color: #d4af37;
+  }
+
+  .subtitle .model-country {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .country-flag {
+    display: inline-block;
+    width: 1.2em;
+    height: 0.8em;
+    margin-left: 0.4em;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 2px;
+    vertical-align: -0.02em;
   }
 
   .portfolio-grid {
@@ -398,6 +619,64 @@ const servicios = [
 
   .portfolio-photo:hover img {
     transform: scale(1.035);
+  }
+
+  .model-video {
+    margin-top: 3rem;
+  }
+
+  .model-video h2 {
+    margin-bottom: 1rem;
+    color: #fff;
+    font-size: 1.6rem;
+  }
+
+  .model-video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1rem;
+  }
+
+  .model-video-item {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .model-video video {
+    display: block;
+    width: 100%;
+    max-height: 75vh;
+    background: #000;
+  }
+
+  .model-video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .model-video-play::after {
+    width: 0;
+    height: 0;
+    margin-left: 0.25rem;
+    border-top: 0.65rem solid transparent;
+    border-bottom: 0.65rem solid transparent;
+    border-left: 1rem solid #fff;
+    content: "";
+  }
+
+  .model-video-item.is-playing .model-video-play {
+    display: none;
   }
 
   .lightbox {
@@ -501,6 +780,203 @@ const servicios = [
     gap: 2rem;
     align-items: start;
     margin-top: 3rem;
+  }
+
+  .other-models {
+    margin-top: 0;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(212, 175, 55, 0.42);
+  }
+
+  .profile-divider-logo {
+    width: 240px;
+    height: 124px;
+    margin: 2.5rem auto 1.5rem;
+    background: url("/logotipo/logo.png") center / contain no-repeat;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .other-models-heading {
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .other-models-heading h2 {
+    color: #fffaf0;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    letter-spacing: -0.02em;
+  }
+
+  .other-models-heading h2 span {
+    color: #d4af37;
+    font-style: italic;
+  }
+
+  .other-models-heading > p:last-child {
+    margin: 0.55rem 0 0;
+    color: #aaa;
+    font-size: 0.95rem;
+    letter-spacing: 0.025em;
+  }
+
+  .other-models-carousel {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .other-models-arrow {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    color: #d4af37;
+    background: #111;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    border-radius: 50%;
+    font: 400 2rem/1 "Playfair Display", Georgia, serif;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .other-models-arrow:hover,
+  .other-models-arrow:focus-visible {
+    color: #0a0a0a;
+    background: #d4af37;
+    border-color: #d4af37;
+    outline: none;
+  }
+
+  .other-models-track {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 0.35rem 0.15rem 1rem;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: rgba(212, 175, 55, 0.6) #171717;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+
+  .other-model-card {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    flex: 0 0 clamp(230px, 26vw, 290px);
+    color: inherit;
+    background: #121212;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    scroll-snap-align: start;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .other-model-card:hover,
+  .other-model-card:focus-visible {
+    border-color: rgba(212, 175, 55, 0.75);
+    outline: none;
+    transform: translateY(-3px);
+  }
+
+  .other-model-image {
+    position: relative;
+    height: 330px;
+    overflow: hidden;
+    background: #181613;
+  }
+
+  .other-model-image > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .other-model-card:hover .other-model-image > img {
+    transform: scale(1.05);
+  }
+
+  .other-model-info {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 2.7rem 0.8rem 0.85rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.94));
+    text-align: center;
+  }
+
+  .other-model-info h3 {
+    margin: 0;
+    color: #fff;
+    font: 500 1.2rem "Playfair Display", Georgia, serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .other-model-info p {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.3rem 0 0;
+    color: #d4af37;
+    font-size: 0.7rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .other-model-info .country-flag {
+    width: 1em;
+    height: 0.67em;
+    margin: 0;
+  }
+
+  .other-model-status {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.5rem;
+    color: #fff;
+    background: rgba(10, 10, 10, 0.82);
+    border: 1px solid #27ae60;
+    border-radius: 999px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .other-model-status .availability-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .other-model-ribbon {
+    position: absolute;
+    z-index: 1;
+    top: 18px;
+    left: -48px;
+    width: 170px;
+    padding: 0.4rem 0;
+    color: #17130a;
+    background: linear-gradient(110deg, #c49a32, #f3df9b 50%, #c49a32);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+    font: 600 0.6rem/1 "Playfair Display", Georgia, serif;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(-45deg);
+    pointer-events: none;
   }
 
   .details-card {
@@ -659,6 +1135,16 @@ const servicios = [
       grid-row: span 1;
     }
 
+    .model-video-grid-multiple {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .model-video-play {
+      width: 3rem;
+      height: 3rem;
+    }
+
     .lightbox {
       padding: 4rem 0.5rem 1rem;
       touch-action: pan-y;
@@ -696,6 +1182,76 @@ const servicios = [
       grid-template-columns: 1fr;
       gap: 1.2rem;
       margin-top: 2rem;
+    }
+
+    .other-models {
+      margin-top: 0;
+      padding-top: 1.5rem;
+    }
+
+    .profile-divider-logo {
+      width: 190px;
+      height: 98px;
+      margin: 2rem auto 1.25rem;
+    }
+
+    .other-models-heading {
+      margin-bottom: 1rem;
+    }
+
+    .other-models-heading > p:last-child {
+      max-width: 28rem;
+      margin-right: auto;
+      margin-left: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .other-models-carousel {
+      display: block;
+    }
+
+    .other-models-arrow {
+      display: none;
+    }
+
+    .other-models-track {
+      gap: 0.75rem;
+      margin-right: -1rem;
+      padding-right: 1rem;
+      scroll-padding-left: 0.15rem;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+
+    .other-models-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .other-model-card {
+      flex-basis: min(72vw, 270px);
+    }
+
+    .other-model-image {
+      height: 300px;
+    }
+  }
+
+  @media (min-width: 701px) {
+    .portfolio-photo-tiffany-desktop-lowered img {
+      transform: translateY(18px) scale(1.06);
+    }
+
+    .portfolio-photo-tiffany-desktop-lowered:hover img {
+      transform: translateY(18px) scale(1.095);
+    }
+
+    .portfolio-photo-elena-desktop-adjusted img {
+      object-position: center 18%;
+    }
+
+    .portfolio-photo-alina-desktop-adjusted img {
+      object-position: center 30%;
     }
   }
 
